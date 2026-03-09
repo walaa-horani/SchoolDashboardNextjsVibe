@@ -1,0 +1,40 @@
+// ============================================================
+// lib/supabase/admin.ts
+// Service-role Supabase client — bypasses ALL RLS policies.
+//
+// ⚠️  NEVER expose this client to the browser or import it in
+//     Client Components. Use ONLY in:
+//       - Server Actions         ('use server')
+//       - Route Handlers         (app/api/*)
+//       - Trusted server scripts
+//
+// Required env var: SUPABASE_SERVICE_ROLE_KEY
+// (keep this secret — it must NEVER be prefixed NEXT_PUBLIC_)
+//
+// Usage:
+//   import { createAdminClient } from '@/lib/supabase/admin'
+//   const adminSupabase = createAdminClient()
+// ============================================================
+
+import { createClient } from '@supabase/supabase-js'
+import type { Database } from './types'
+
+export function createAdminClient() {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+    if (!url || !key) {
+        throw new Error(
+            '[createAdminClient] Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY'
+        )
+    }
+
+    return createClient<Database>(url, key, {
+        auth: {
+            // Disable automatic token refresh — service-role key never expires
+            autoRefreshToken: false,
+            persistSession: false,
+            detectSessionInUrl: false,
+        },
+    })
+}
