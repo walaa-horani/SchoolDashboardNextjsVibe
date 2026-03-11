@@ -49,39 +49,54 @@ export async function middleware(request: NextRequest) {
 
     // ── 3. Public routes — no auth required ──
     const PUBLIC_ROUTES = [
-        '/login',
-        '/register',
-        '/forgot-password',
-        '/reset-password',
+        '/auth/signin',
+        '/auth/signup',
+        '/auth/forgot-password',
+        '/auth/reset-password',
     ]
     const isPublicRoute = PUBLIC_ROUTES.some((r) => pathname.startsWith(r))
 
     // ── 4. Unauthenticated users trying to access protected routes ──
     if (!user && !isPublicRoute) {
-        const loginUrl = new URL('/login', request.url)
+        const loginUrl = new URL('/auth/signin', request.url)
         loginUrl.searchParams.set('redirectTo', pathname)
         return NextResponse.redirect(loginUrl)
     }
 
     // ── 5. Authenticated users trying to access auth pages ──
     if (user && isPublicRoute) {
-        return NextResponse.redirect(new URL('/dashboard', request.url))
+        // Fetch role to redirect to correct dashboard
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', user.id)
+            .single()
+        
+        const role = (profile as any)?.role || 'student'
+        const ROLE_PREFIX: Record<string, string> = {
+            admin: '/dashboard/admin',
+            teacher: '/dashboard/teacher',
+            student: '/dashboard/student',
+        }
+        return NextResponse.redirect(new URL(ROLE_PREFIX[role] || '/dashboard/student', request.url))
     }
 
     // ── 6. Role-based dashboard protection ──
     if (user && pathname.startsWith('/dashboard')) {
-        // Fetch the user's role from profiles (RLS-safe single-column query)
+        // Fetch the user's role from profiles
         const { data: profile } = await supabase
             .from('profiles')
             .select('role')
             .eq('id', user.id)
             .single()
 
-        const role = profile?.role
+        const role = (profile as any)?.role
 
-        // If we can't determine role, send them to login
+        console.log(`[MIDDLEWARE RUN] Path: ${pathname} | User ID: ${user.id} | Found Role:`, role)
+
         if (!role) {
-            return NextResponse.redirect(new URL('/login', request.url))
+            console.log(`[MIDDLEWARE] Redirecting to signin due to missing role`)
+            return NextResponse.redirect(new URL('/auth/signin', request.url))
         }
 
         const ROLE_PREFIX: Record<string, string> = {
@@ -92,7 +107,7 @@ export async function middleware(request: NextRequest) {
 
         const allowedPrefix = ROLE_PREFIX[role]
 
-        // /dashboard → redirect to the role-specific root
+        // Handle /dashboard base path
         if (pathname === '/dashboard' || pathname === '/dashboard/') {
             return NextResponse.redirect(new URL(allowedPrefix, request.url))
         }
@@ -104,8 +119,12 @@ export async function middleware(request: NextRequest) {
             pathname.startsWith('/dashboard/student')
 
         if (isDashboardSubpath && !pathname.startsWith(allowedPrefix)) {
-            // Redirect intruders to their correct dashboard
-            return NextResponse.redirect(new URL(allowedPrefix, request.url))
+            // Wait, does allowedPrefix actually exist?
+            if (allowedPrefix) {
+                return NextResponse.redirect(new URL(allowedPrefix, request.url))
+            } else {
+                return NextResponse.redirect(new URL('/auth/signin', request.url))
+            }
         }
     }
 

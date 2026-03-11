@@ -22,7 +22,9 @@ async function verifyTeacher() {
         .eq('id', user.id)
         .single()
 
-    if (profile?.role !== 'teacher' && profile?.role !== 'admin') {
+    const role = (profile as unknown as { role: string })?.role
+
+    if (role !== 'teacher' && role !== 'admin') {
         throw new Error('Forbidden: Teacher access only')
     }
 }
@@ -37,7 +39,7 @@ export async function createLesson(formData: FormData) {
     const classroomId = formData.get('classroomId') as string
     const scheduledAt = formData.get('scheduledAt') as string
 
-    const supabase = await createClient()
+    const supabase: any = await createClient()
 
     // RLS will reject this if the teacher is not the owner of the classroom
     const { error } = await supabase.from('lessons').insert({
@@ -58,7 +60,7 @@ export async function updateLesson(lessonId: string, formData: FormData) {
     const description = formData.get('description') as string | null
     const scheduledAt = formData.get('scheduledAt') as string
 
-    const supabase = await createClient()
+    const supabase: any = await createClient()
 
     const { error } = await supabase
         .from('lessons')
@@ -72,7 +74,7 @@ export async function updateLesson(lessonId: string, formData: FormData) {
 
 export async function deleteLesson(lessonId: string) {
     await verifyTeacher()
-    const supabase = await createClient()
+    const supabase: any = await createClient()
 
     const { error } = await supabase
         .from('lessons')
@@ -93,7 +95,7 @@ export async function submitGrade(formData: FormData) {
     const lessonId = formData.get('lessonId') as string
     const score = parseFloat(formData.get('score') as string)
 
-    const supabase = await createClient()
+    const supabase: any = await createClient()
 
     // Upsert the grade (unique on student_id + lesson_id)
     const { error } = await supabase

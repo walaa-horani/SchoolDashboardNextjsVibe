@@ -37,8 +37,39 @@
 ### 6. UI Design
 - create responsive dashboard with dark theme and neon effects with animations .. 
 
+## App Structure & Pages
+Based on the current Next.js App Router structure, the application includes the following main routes:
+
+### Authentication (`/auth/*`)
+- `/auth/signin`
+- `/auth/signup`
+- `/auth/forgot-password`
+- `/auth/reset-password`
+
+### Admin Dashboard (`/dashboard/admin/*`)
+- `/dashboard/admin`: Main Admin Overview
+- `/dashboard/admin/analytics`: School-wide Analytics
+- `/dashboard/admin/classes`: Class Management
+- `/dashboard/admin/students`: Student Management
+- `/dashboard/admin/teachers`: Teacher Management
+
+### Teacher Dashboard (`/dashboard/teacher/*`)
+- `/dashboard/teacher`: Main Teacher Overview
+- `/dashboard/teacher/classes`: Assigned Classes Management
+- `/dashboard/teacher/grades`: Grading Interface
+- `/dashboard/teacher/schedule`: Teacher Schedule
+
+### Student Dashboard (`/dashboard/student/*`)
+- `/dashboard/student`: Main Student Overview
+- `/dashboard/student/grades`: View Grades
+- `/dashboard/student/schedule`: View Classroom and Personal Schedule
+
+### Shared/Common
+- `/` : Landing Page
+- `/dashboard/profile` : Shared User Profile Page
+
 ## Tech Stack
 - **Frontend:** Next.js (App Router), Tailwind CSS to create this school dashboard including all the features mentioned above.
 - **UI Components:** shadcn/ui (Data Tables, Cards, Forms, Dialogs).
 - **Charts:** recharts (AreaChart, BarChart for Analytics).
-- **Backend/Auth:** Supabase (PostgreSQL, Auth, RLS).  
+- **Backend/Auth:** Supabase (PostgreSQL, Auth, RLS).

@@ -36,8 +36,14 @@ export async function signUp(formData: FormData) {
         return { error: error.message }
     }
 
-    // Redirect to dashboard (middleware handles correct role routing)
-    redirect('/dashboard')
+    // Redirect to the specific dashboard based on role
+    const ROLE_PREFIX: Record<string, string> = {
+        admin: '/dashboard/admin',
+        teacher: '/dashboard/teacher',
+        student: '/dashboard/student',
+    }
+    
+    redirect(ROLE_PREFIX[role] || '/dashboard/student')
 }
 
 export async function signIn(formData: FormData) {
@@ -55,7 +61,24 @@ export async function signIn(formData: FormData) {
         return { error: error.message }
     }
 
-    redirect('/dashboard')
+    const user = (await supabase.auth.getUser()).data.user
+    if (!user) return { error: "User not found" }
+
+    // Fetch the user's role to redirect to the correct dashboard
+    const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single()
+
+    const role = (profile as any)?.role || 'student'
+    const ROLE_PREFIX: Record<string, string> = {
+        admin: '/dashboard/admin',
+        teacher: '/dashboard/teacher',
+        student: '/dashboard/student',
+    }
+
+    redirect(ROLE_PREFIX[role] || '/dashboard/student')
 }
 
 export async function signOut() {
@@ -64,7 +87,7 @@ export async function signOut() {
 
     // Clear layout cache and redirect
     revalidatePath('/', 'layout')
-    redirect('/login')
+    redirect('/auth/signin')
 }
 
 export async function requestPasswordReset(formData: FormData) {
@@ -92,5 +115,22 @@ export async function updatePassword(formData: FormData) {
         return { error: error.message }
     }
 
-    redirect('/dashboard')
+    const user = (await supabase.auth.getUser()).data.user
+    if (!user) return { error: "User not found" }
+
+    // Fetch the user's role to redirect back correctly
+    const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single()
+
+    const role = (profile as any)?.role || 'student'
+    const ROLE_PREFIX: Record<string, string> = {
+        admin: '/dashboard/admin',
+        teacher: '/dashboard/teacher',
+        student: '/dashboard/student',
+    }
+
+    redirect(ROLE_PREFIX[role] || '/dashboard/student')
 }

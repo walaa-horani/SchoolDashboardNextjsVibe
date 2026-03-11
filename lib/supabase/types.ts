@@ -31,7 +31,20 @@ export interface Classroom {
 export interface Student {
   id: string
   profile_id: string
+  full_name: string
+  email: string
   classroom_id: string
+  created_at: string
+  updated_at: string
+}
+
+export interface Teacher {
+  id: string
+  profile_id: string
+  full_name: string
+  email: string
+  department: string | null
+  bio: string | null
   created_at: string
   updated_at: string
 }
@@ -89,6 +102,12 @@ export interface StudentInsert {
   classroom_id: string
 }
 
+export interface TeacherInsert {
+  profile_id: string
+  department?: string | null
+  bio?: string | null
+}
+
 export interface LessonInsert {
   title: string
   description?: string | null
@@ -108,6 +127,7 @@ export interface GradeInsert {
 
 export type ProfileUpdate   = Partial<Omit<ProfileInsert,   'id'>>
 export type ClassroomUpdate = Partial<ClassroomInsert>
+export type TeacherUpdate   = Partial<Omit<TeacherInsert, 'profile_id'>>
 export type LessonUpdate    = Partial<LessonInsert>
 export type GradeUpdate     = Pick<GradeInsert, 'score'>
 
@@ -128,6 +148,11 @@ export interface Database {
         Row:    Classroom
         Insert: ClassroomInsert
         Update: ClassroomUpdate
+      }
+      teachers: {
+        Row:    Teacher
+        Insert: TeacherInsert
+        Update: TeacherUpdate
       }
       students: {
         Row:    Student

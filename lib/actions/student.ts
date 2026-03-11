@@ -24,7 +24,9 @@ async function verifyStudent() {
         .eq('id', user.id)
         .single()
 
-    if (profile?.role !== 'student' && profile?.role !== 'admin') {
+    const role = (profile as unknown as { role: string })?.role
+
+    if (role !== 'student' && role !== 'admin') {
         throw new Error('Forbidden: Student access only')
     }
 }
@@ -34,7 +36,7 @@ async function verifyStudent() {
 // ----------------------------------------------------------------
 export async function getStudentOverview() {
     await verifyStudent()
-    const supabase = await createClient()
+    const supabase: any = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
     if (!user) return { error: 'Not logged in' }
@@ -56,7 +58,7 @@ export async function getStudentOverview() {
 
     if (gradesError) return { error: gradesError.message }
 
-    const total = grades?.reduce((acc, curr) => acc + curr.score, 0) || 0
+    const total = grades?.reduce((acc: any, curr: any) => acc + curr.score, 0) || 0
     const avg = grades?.length ? parseFloat((total / grades.length).toFixed(2)) : null
 
     return {
@@ -64,7 +66,6 @@ export async function getStudentOverview() {
         data: {
             studentId: student?.id,
             classroomId: student?.classroom_id,
-            // @ts-expect-error Type mismatch with joining syntax, safely handled here
             classroomName: student?.classrooms?.name,
             averageGrade: avg,
             gradesCount: grades?.length || 0,
